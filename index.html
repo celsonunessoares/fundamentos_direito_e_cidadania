@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plataforma Profissional de Estudos - Fundamentos do Direito e Cidadania</title>
+    <title>Revisão AV2 - Profº Fellipe Siqueira</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -32,10 +32,63 @@
     <!-- Chart.js para Estatísticas -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700&display=swap');
 
         body {
             font-family: 'Inter', sans-serif;
+                background:
+                    radial-gradient(circle at 100% 0%, rgba(2, 132, 199, 0.08), transparent 22rem),
+                    #f8fafc;
+            }
+
+            .premium-title {
+                font-family: 'Playfair Display', Georgia, serif;
+            }
+
+            #sidebar {
+                box-shadow: 8px 0 24px rgba(15, 23, 42, 0.035);
+            }
+
+            .view-panel,
+            #sidebar nav,
+            #q-options-container,
+            #revision-list {
+                scroll-behavior: smooth;
+            }
+
+            .nav-btn {
+                border: 1px solid transparent;
+            }
+
+            .nav-btn:hover {
+                transform: translateX(2px);
+            }
+
+            .nav-btn,
+            button,
+            input {
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            #view-dashboard .bg-white,
+            #view-studies .bg-white,
+            #view-revision .bg-white,
+            #view-simulado .bg-white {
+                box-shadow: 0 12px 32px rgba(15, 23, 42, 0.055);
+            }
+
+            #q-options-container button,
+            #revision-list button,
+            #study-topic-pills button,
+            #question-bank-grid button,
+            #q-grid-nav button {
+                min-height: 36px;
+            }
+
+            .dark body {
+                background:
+                    radial-gradient(circle at 100% 0%, rgba(14, 165, 233, 0.07), transparent 22rem),
+                    #0f172a;
         }
 
         .custom-scrollbar::-webkit-scrollbar {
@@ -55,11 +108,59 @@
         .dark .custom-scrollbar::-webkit-scrollbar-thumb {
             background: #475569;
         }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        @media (max-width: 767px) {
+            #sidebar {
+                position: fixed;
+                inset: 0 auto 0 0;
+                width: min(18rem, 88vw);
+                height: 100vh;
+                height: 100dvh;
+                transform: translateX(-100%);
+                transition: transform 180ms ease;
+                overflow-y: auto;
+            }
+
+            #sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            #sidebar-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 25;
+                background: rgba(15, 23, 42, 0.55);
+                backdrop-filter: blur(2px);
+            }
+
+            #q-options-container button {
+                min-height: 48px;
+            }
+
+            #q-grid-nav,
+            #revision-list {
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
     </style>
 </head>
 
 <body
     class="h-full bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-200 flex flex-col md:flex-row overflow-hidden">
+
+    <div id="sidebar-overlay" class="hidden md:hidden" onclick="closeMobileSidebar()" aria-hidden="true"></div>
 
     <!-- SIDEBAR DE NAVEGAÇÃO -->
     <aside id="sidebar"
@@ -68,25 +169,33 @@
             <!-- Header do Sidebar -->
             <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
                 <div class="flex items-center space-x-3">
-                    <div class="bg-brand-600 text-white p-2 rounded-lg font-bold">
+                    <div class="bg-gradient-to-br from-brand-700 to-brand-500 text-white p-2.5 rounded-xl font-bold shadow-lg shadow-brand-900/10">
                         <i class="fa-solid fa-scale-balanced text-xl"></i>
                     </div>
                     <div>
-                        <h1 class="font-bold text-sm leading-tight text-gray-900 dark:text-white">JuriPrep Pro</h1>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Direito & Cidadania</p>
+                        <h1 class="premium-title text-base leading-tight text-slate-900 dark:text-white">Revisão AV2</h1>
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-brand-700 dark:text-brand-300">Profº Fellipe Siqueira</p>
                     </div>
                 </div>
-                <button id="theme-toggle"
-                    class="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white rounded-lg focus:outline-none">
-                    <i id="theme-toggle-dark-icon" class="hidden fa-solid fa-moon"></i>
-                    <i id="theme-toggle-light-icon" class="hidden fa-solid fa-sun"></i>
-                </button>
+                <div class="flex items-center gap-1">
+                    <button id="mobile-menu-close"
+                        class="md:hidden p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 rounded-lg"
+                        onclick="closeMobileSidebar()" aria-label="Fechar menu">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <button id="theme-toggle"
+                        class="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white rounded-lg focus:outline-none"
+                        aria-label="Alternar tema">
+                        <i id="theme-toggle-dark-icon" class="hidden fa-solid fa-moon"></i>
+                        <i id="theme-toggle-light-icon" class="hidden fa-solid fa-sun"></i>
+                    </button>
+                </div>
             </div>
 
             <!-- Menus -->
             <nav class="p-4 space-y-1">
                 <button onclick="switchTab('dashboard')" id="nav-dashboard"
-                    class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-brand-600 bg-brand-50 dark:bg-brand-900/30 dark:text-brand-500">
+                    class="nav-btn w-full flex items-center space-x-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all text-brand-700 bg-brand-50 border-brand-100 shadow-sm dark:bg-brand-900/30 dark:border-brand-800/40 dark:text-brand-300">
                     <i class="fa-solid fa-chart-line w-5 text-center"></i>
                     <span>Dashboard</span>
                 </button>
@@ -121,21 +230,51 @@
     <!-- ÁREA PRINCIPAL DE CONTEÚDO -->
     <main class="flex-1 flex flex-col h-full overflow-hidden">
 
+        <header class="hidden md:flex h-16 shrink-0 items-center justify-between px-6 lg:px-8 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-gray-700/80">
+            <div>
+                <p class="premium-title text-lg leading-none text-slate-950 dark:text-white">Revisão AV2</p>
+                <p class="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">Profº Fellipe Siqueira</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    Plataforma ativa
+                </span>
+            </div>
+        </header>
+
+        <header class="md:hidden h-14 shrink-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 flex items-center justify-between">
+            <button type="button" onclick="openMobileSidebar()" class="w-10 h-10 rounded-lg border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-700 dark:text-gray-200" aria-label="Abrir menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="text-center">
+                <p class="premium-title text-sm text-gray-900 dark:text-white leading-tight">Revisão AV2</p>
+                <p class="text-[9px] font-bold uppercase tracking-wide text-brand-700 dark:text-brand-300">Profº Fellipe Siqueira</p>
+            </div>
+            <button type="button" onclick="switchTab('simulado')" class="w-10 h-10 rounded-lg bg-brand-600 text-white flex items-center justify-center" aria-label="Ir para simulados">
+                <i class="fa-solid fa-play"></i>
+            </button>
+        </header>
+
         <!-- CONTENT: DASHBOARD -->
         <section id="view-dashboard" class="view-panel flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
             <div class="max-w-6xl mx-auto space-y-6">
                 <!-- Header -->
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="relative overflow-hidden rounded-2xl px-5 py-5 md:px-7 md:py-6 bg-gradient-to-br from-slate-950 via-brand-900 to-brand-700 text-white shadow-xl shadow-brand-900/10">
+                    <div class="absolute -right-16 -top-20 w-52 h-52 rounded-full border border-white/10"></div>
+                    <div class="absolute -right-8 -top-10 w-32 h-32 rounded-full border border-white/10"></div>
+                    <div class="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div>
-                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Painel de Desempenho</h2>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Acompanhamento contínuo dos estudos em
-                            Fundamentos do Direito</p>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-100/80">Centro de desempenho</p>
+                        <h2 class="mt-1 premium-title text-2xl md:text-3xl font-bold text-white">Painel de Estudos</h2>
+                        <p class="mt-2 text-sm text-slate-200">Acompanhamento completo de fundamentos do Direito e cidadania</p>
                     </div>
                     <button onclick="switchTab('simulado')"
-                        class="bg-brand-600 hover:bg-brand-700 text-white font-medium px-4 py-2 rounded-lg text-sm flex items-center space-x-2 shadow-sm transition">
-                        <i class="fa-solid fa-play"></i>
+                        class="bg-white text-brand-900 hover:bg-brand-50 font-bold px-5 py-3 rounded-xl text-sm flex items-center space-x-2 shadow-lg transition">
+                        <i class="fa-solid fa-play text-brand-600"></i>
                         <span>Iniciar / Continuar Simulado</span>
                     </button>
+                    </div>
                 </div>
 
                 <!-- Cards de Estatísticas Rápidas -->
@@ -228,6 +367,26 @@
                     </div>
                 </div>
 
+                <!-- Banco completo das 60 questões -->
+                <div
+                    class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Banco completo — 60 questões
+                            </h3>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Arquivo 02 e Arquivo 03 • Fácil,
+                                médio e difícil</p>
+                        </div>
+                        <button onclick="switchTab('revision')"
+                            class="px-3 py-2 rounded-lg text-xs font-bold border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-900/20 transition">
+                            Ver todas as questões
+                        </button>
+                    </div>
+                    <div id="question-bank-grid"
+                        class="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-12 lg:grid-cols-15 gap-2"
+                        aria-label="Grade das 60 questões"></div>
+                </div>
+
                 <!-- Gráficos Visualizadores -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div
@@ -285,13 +444,13 @@
         <section id="view-simulado" class="view-panel flex-1 hidden flex flex-col overflow-hidden">
             <!-- Barra Superior do Simulado -->
             <div
-                class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <!-- Seletor de Bloco -->
-                <div class="flex items-center space-x-2">
+                <div class="flex items-center space-x-2 w-full sm:w-auto">
                     <span
                         class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider hidden sm:inline">Nível:</span>
                     <div
-                        class="inline-flex rounded-lg border border-gray-200 dark:border-gray-700 p-1 bg-gray-50 dark:bg-gray-900">
+                        class="inline-flex w-full sm:w-auto rounded-lg border border-gray-200 dark:border-gray-700 p-1 bg-gray-50 dark:bg-gray-900">
                         <button onclick="selectLevel('easy')" id="btn-lvl-easy"
                             class="px-3 py-1 text-xs font-semibold rounded-md transition text-gray-600 dark:text-gray-300">Fácil
                             (1-20)</button>
@@ -329,7 +488,7 @@
             <!-- Corpo Principal da Questão -->
             <div class="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
                 <div
-                    class="max-w-4xl mx-auto bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
+                    class="max-w-4xl mx-auto bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-4 sm:p-6 md:p-8 shadow-sm space-y-5 sm:space-y-6">
                     <!-- Cabeçalho da Questão -->
                     <div class="flex justify-between items-center pb-4 border-b border-gray-100 dark:border-gray-700">
                         <div class="flex items-center space-x-3">
@@ -2200,9 +2359,33 @@
             validateAndInitQuestions();
             renderStudyArea();
             renderQuestionGridNav();
+            renderQuestionBankGrid();
             switchTab('dashboard');
             updateDashboardMetrics();
+            window.addEventListener('resize', closeMobileSidebarOnDesktop);
         };
+
+        function openMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (!sidebar || !overlay) return;
+            sidebar.classList.add('mobile-open');
+            overlay.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (!sidebar || !overlay) return;
+            sidebar.classList.remove('mobile-open');
+            overlay.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function closeMobileSidebarOnDesktop() {
+            if (window.innerWidth >= 768) closeMobileSidebar();
+        }
 
         function saveStateToStorage() {
             try {
@@ -2282,6 +2465,7 @@
 
         function switchTab(tabId) {
             appState.currentTab = tabId;
+            closeMobileSidebar();
 
             document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
 
@@ -2308,6 +2492,7 @@
 
             if (tabId === 'dashboard') {
                 updateDashboardMetrics();
+                renderQuestionBankGrid();
             }
 
             if (tabId === 'revision') {
@@ -2722,6 +2907,48 @@
                 btn.onclick = () => loadQuestionIndex(idx);
 
                 gridContainer.appendChild(btn);
+            });
+        }
+
+        function renderQuestionBankGrid() {
+            const bankGrid = document.getElementById('question-bank-grid');
+            if (!bankGrid) return;
+
+            bankGrid.innerHTML = '';
+
+            QUESTIONS_DATABASE.forEach((q, idx) => {
+                const prog = appState.questionsProgress[q.id];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.title = `Abrir questão ${q.id} — ${q.topic}`;
+                btn.setAttribute('aria-label', `Abrir questão ${q.id}`);
+
+                let cls =
+                    'h-9 rounded-lg text-xs font-bold transition border flex items-center justify-center ';
+
+                if (prog.isConfirmed) {
+                    cls += prog.isCorrect
+                        ? 'bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600 '
+                        : 'bg-rose-500 text-white border-rose-600 hover:bg-rose-600 ';
+                } else if (prog.isTimeout) {
+                    cls +=
+                        'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/50 dark:text-amber-300 hover:opacity-90 ';
+                } else if (prog.selectedAltId !== null) {
+                    cls +=
+                        'bg-brand-100 text-brand-800 border-brand-300 dark:bg-brand-900/50 dark:text-brand-300 hover:opacity-90 ';
+                } else {
+                    cls +=
+                        'bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 hover:border-brand-500 dark:hover:border-brand-400 ';
+                }
+
+                btn.className = cls;
+                btn.innerText = String(q.id).padStart(2, '0');
+                btn.onclick = () => {
+                    switchTab('simulado');
+                    loadQuestionIndex(idx);
+                };
+
+                bankGrid.appendChild(btn);
             });
         }
 
