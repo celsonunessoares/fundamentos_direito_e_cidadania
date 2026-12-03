@@ -484,15 +484,9 @@
                         <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Conteúdo sistematizado fielmente a
                             partir dos materiais do Prof. Luís Fellipe Siqueira.</p>
                     </div>
-                    <div class="flex w-full sm:w-auto gap-2 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-xl shrink-0">
-                        <button id="tab-estudo-arq2" onclick="selectStudyTab('arq2')"
-                            class="flex-1 px-3 py-2.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-brand-700 dark:text-brand-300 shadow-xs">
-                            Arquivo 02 (Págs. 1–72)
-                        </button>
-                        <button id="tab-estudo-arq3" onclick="selectStudyTab('arq3')"
-                            class="flex-1 px-3 py-2.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">
-                            Arquivo 03 (Págs. 1–13)
-                        </button>
+                    <div
+                        class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-brand-50 dark:bg-brand-950/50 border border-brand-100 dark:border-brand-900/60 text-xs font-extrabold text-brand-700 dark:text-brand-300 text-center sm:text-left">
+                        Arquivo 02 + Arquivo 03
                     </div>
                 </div>
 
@@ -4089,43 +4083,39 @@
          * ============================================================================
          */
         function selectStudyTab(tab) {
-            appState.studyTab = tab;
-            saveState();
             renderStudyContent();
         }
 
         function renderStudyContent() {
-            const tab = appState.studyTab || "arq2";
-            const btn2 = document.getElementById("tab-estudo-arq2");
-            const btn3 = document.getElementById("tab-estudo-arq3");
-
-            if (tab === "arq2") {
-                btn2.className =
-                    "px-4 py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-brand-700 dark:text-brand-300 shadow-xs";
-                btn3.className = "px-4 py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400";
-            } else {
-                btn3.className =
-                    "px-4 py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-brand-700 dark:text-brand-300 shadow-xs";
-                btn2.className = "px-4 py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400";
-            }
-
             const query = (document.getElementById("study-search-input")?.value || "").toLowerCase().trim();
-            const items = STUDY_SUMMARIES[tab].filter((sec) => {
-                if (!query) return true;
-                const blob = JSON.stringify(sec).toLowerCase();
-                return blob.includes(query);
-            });
+            const groups = [
+                { key: "arq2", title: "Arquivo 02", subtitle: "Páginas 1–72" },
+                { key: "arq3", title: "Arquivo 03", subtitle: "Páginas 1–13" }
+            ];
 
             const container = document.getElementById("study-content-container");
-            if (items.length === 0) {
+            const filteredGroups = groups.map((group) => ({
+                ...group,
+                items: (STUDY_SUMMARIES[group.key] || []).filter((sec) => {
+                    if (!query) return true;
+                    return JSON.stringify(sec).toLowerCase().includes(query);
+                })
+            }));
+            const totalItems = filteredGroups.reduce((total, group) => total + group.items.length, 0);
+
+            if (totalItems === 0) {
                 container.innerHTML =
                     `<div class="p-8 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-sm text-slate-500">Nenhum tópico encontrado para "${query}".</div>`;
                 return;
             }
 
-            container.innerHTML = items
-                .map(
-                    (sec) => `
+            container.innerHTML = filteredGroups
+                .map((group) => {
+                    if (group.items.length === 0) return "";
+
+                    const cards = group.items
+                        .map(
+                            (sec) => `
           <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">${sec.titulo}</h3>
@@ -4212,7 +4202,22 @@
             </div>
           </article>
         `
-                )
+                        )
+                        .join("");
+
+                    return `
+          <section class="space-y-6">
+            <div class="flex flex-wrap items-end justify-between gap-2 px-1 pt-2">
+              <div>
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-brand-600 dark:text-brand-400">Material completo</p>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${group.title}</h3>
+              </div>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${group.subtitle}</span>
+            </div>
+            ${cards}
+          </section>
+        `;
+                })
                 .join("");
         }
 
